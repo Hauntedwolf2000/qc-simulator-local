@@ -1,0 +1,24 @@
+{
+  "name": "qc-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Four-stage frontend QC simulation tester",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --no-open",
+    "local": "node server.js",
+    "cli": "node cli.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "axe-core": "^4.14.1",
+    "css-tree": "^3.2.1",
+    "docx": "^9.16.2",
+    "parse5": "^8.1.1",
+    "playwright-core": "1.65.2",
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

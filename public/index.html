@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QC Simulator</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 15l4 4 9-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28h10M16 23v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><h1>QC Simulator</h1><p>Four-stage frontend quality audit: static code, runtime and visual, stress and negative, regression and release</p></div></div>
+  <div class="topr"><button class="btn" id="openStore" type="button">Storage and cache</button><a class="btn" id="logout" href="/logout" hidden>Sign out</a><div id="conn" class="conn">Connecting</div></div>
+</header>
+
+<div class="layout">
+  <aside class="setup" aria-label="Set up a run">
+    <section class="card">
+      <h2>1. Project folder</h2>
+      <label for="folder" class="lbl">Folder to test</label>
+      <div class="row"><input id="folder" list="sugg" placeholder="D:\path\to\project" autocomplete="off" spellcheck="false"><button id="browse" class="btn" type="button">Browse</button></div>
+      <datalist id="sugg"></datalist>
+      <div id="cloudIn" class="cloudin" hidden><label class="btn upl" for="upFile">Upload ZIP</label><input type="file" id="upFile" accept=".zip,application/zip" hidden><div class="row"><input id="ghUrl" placeholder="https://github.com/owner/repo" aria-label="GitHub repository link"><button class="btn" id="ghGo" type="button">Import</button></div><p class="mut sm" id="upMsg">On the hosted server, add a project by uploading its ZIP or importing a GitHub repository. It is unpacked on the server and appears in the list.</p></div>
+      <div id="info" class="info" aria-live="polite">Pick any project folder (a website, a built app, a Ulipsu project), a ZIP file, or a folder that holds many projects.</div>
+      <div class="row two"><button class="btn edbtn" id="openEd" type="button" disabled>Open in visual editor</button><button class="btn edbtn" id="dlProj" type="button" disabled title="Download this project folder as a ZIP (for example after fixes or editor saves)">Download project (ZIP)</button></div>
+      <label class="opt" id="allRow" hidden><input type="checkbox" id="all"><span id="allTxt">Also test every project inside</span></label>
+    </section>
+    <section class="card">
+      <h2>2. Stages</h2>
+      <fieldset class="stages"><legend class="sr">Stages to run</legend>
+        <label><input type="checkbox" name="st" value="1" checked><span><b>Stage 1</b> Static code audit<small>HTML, CSS, JS, data, security, packaging</small></span></label>
+        <label><input type="checkbox" name="st" value="2" checked><span><b>Stage 2</b> Runtime and visual<small>11 screen sizes, 3 zoom levels, WCAG scan, keyboard, simulation, Chrome, file://</small></span></label>
+        <label><input type="checkbox" name="st" value="3" checked><span><b>Stage 3</b> Stress and negative<small>bad input, injection, rapid clicks, slow/offline, blocked files, storage failures, two tabs</small></span></label>
+        <label><input type="checkbox" name="st" value="4" checked><span><b>Stage 4</b> Regression and release<small>compare with the last run, clean install, release decision</small></span></label>
+      </fieldset>
+      <label class="opt" id="rubricRow" hidden><input type="checkbox" id="rubric" checked><span>Ulipsu project rubric (34 lines: scoring, PDF, SCORM, resume) <small>adds a few minutes</small></span></label>
+      <label class="opt"><input type="checkbox" id="askFix" checked><span>Ask me at the end whether to fix the issues automatically (then re-test)</span></label>
+      <label class="opt"><input type="checkbox" id="askDoc" checked><span>Ask me at the end about a Word document with screenshots and error comments</span></label>
+      <div class="row go"><button id="run" class="btn pri" type="button" disabled>Run QC simulation</button><button id="stop" class="btn" type="button" hidden>Stop</button></div>
+      <p class="note">Tests run on a safe copy. Your folder is never changed.</p>
+    </section>
+    <section class="card" id="histCard" hidden>
+      <h2>Earlier runs of this folder</h2>
+      <ul id="hist" class="hist"></ul>
+    </section>
+  </aside>
+
+  <main class="main">
+    <section class="card decision" id="decision" hidden aria-live="polite"></section>
+    <section class="card" id="batchCard" hidden><h2 id="batchTitle">All projects</h2><div id="batch"></div></section>
+    <section class="card">
+      <div class="phead"><h2>Progress</h2><span id="elapsed" class="mut"></span></div>
+      <div id="batchNow" class="mut batchnow" hidden></div>
+      <div class="pbar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div class="fill" id="pfill"></div><span class="pct" id="ppct">0%</span></div>
+      <div class="pnow"><span id="plabel">Ready to start</span><span id="peta" class="mut"></span></div>
+      <ol class="pipeline" id="pipeline">
+        <li data-s="1"><b>1</b><span>Static code audit</span><em>waiting</em></li>
+        <li data-s="2"><b>2</b><span>Runtime and visual</span><em>waiting</em></li>
+        <li data-s="3"><b>3</b><span>Stress and negative</span><em>waiting</em></li>
+        <li data-s="rubric" hidden><b>R</b><span>Project rubric</span><em>waiting</em></li>
+        <li data-s="4"><b>4</b><span>Regression and release</span><em>waiting</em></li>
+      </ol>
+      <div class="counts" id="counts"></div>
+    </section>
+
+    <section class="card live">
+      <div class="phead"><h2>Live simulation</h2><span id="cap" class="mut">The test browser appears here while a run is going.</span></div>
+      <div class="screen" id="screen"><img id="liveimg" alt="Live view of the test browser" hidden><div class="ph" id="ph">No simulation running</div><span class="badge-live" id="badge" hidden>LIVE</span><div class="overlay" id="ov" hidden></div><button class="btn back2live" id="tolive" type="button" hidden>Back to live</button></div>
+      <div class="strip" id="strip" aria-label="Screens tested"></div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="issues">Issues <span id="nIss">0</span></button>
+        <button role="tab" aria-selected="false" data-tab="checks">Checklist <span id="nChk">0</span></button>
+        <button role="tab" aria-selected="false" data-tab="log">Log</button>
+      </div>
+      <div class="tabp" id="tab-issues">
+        <div class="filters"><input id="q" placeholder="Search issues" aria-label="Search issues"><select id="fsev" aria-label="Severity"><option value="">All severities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select><select id="fst" aria-label="Stage"><option value="">All stages</option><option value="1">Stage 1</option><option value="2">Stage 2</option><option value="3">Stage 3</option><option value="4">Stage 4</option></select></div>
+        <div id="issues" class="issues"><p class="mut">Issues appear here as they are found.</p></div>
+      </div>
+      <div class="tabp" id="tab-checks" hidden><div id="checks"></div></div>
+      <div class="tabp" id="tab-log" hidden><pre id="log" class="log"></pre></div>
+    </section>
+  </main>
+</div>
+<section id="editor" class="editor" hidden aria-label="Visual editor">
+  <div class="edbar">
+    <b class="edtitle">Visual editor</b>
+    <label class="sr" for="edPage">Page</label><select id="edPage" title="Page"></select>
+    <label class="sr" for="edVp">Screen size</label><select id="edVp" title="Screen size"><option value="1366x768">Laptop 1366x768</option><option value="1920x1080">Full HD 1920x1080</option><option value="1280x800">1280x800</option><option value="1024x768">Tablet landscape 1024x768</option><option value="768x1024">Tablet 768x1024</option><option value="414x896">Phone 414x896</option><option value="375x812">Phone 375x812</option><option value="320x640">Small phone 320x640</option></select>
+    <div class="seg" role="group" aria-label="Mode"><button type="button" id="mSel" class="on" aria-pressed="true">Select</button><button type="button" id="mUse" aria-pressed="false">Interact</button></div>
+    <span id="edCount" class="mut">0 changes</span>
+    <button class="btn" id="edUndo" type="button" title="Undo the last change">Undo change</button>
+    <button class="btn pri" id="edSave" type="button">Save to project</button>
+    <button class="btn" id="edClose" type="button">Close</button>
+  </div>
+  <div class="edbody">
+    <div class="edstage" id="edStage"><div class="edframe" id="edFrameWrap"><iframe id="edFrame" title="Page being edited"></iframe></div></div>
+    <aside class="edpanel" id="edPanel">
+      <p class="mut" id="edHint">Select mode: hover to see an element's box, click to edit it. Use Interact mode to click through the page to another screen.</p>
+      <div id="edForm" hidden>
+        <div class="edsel"><code id="edSelector"></code><span id="edMatch" class="mut"></span></div>
+        <label class="opt sm"><input type="checkbox" id="edAll"><span>Apply to all <b id="edAllN">0</b> matching elements</span></label>
+        <label class="fl">Apply at<select id="edScope"><option value="">All screen sizes</option><option value="max">This width and smaller</option><option value="min">Wider than this</option></select></label>
+        <div class="btnrow"><button class="btn danger" id="edRemove" type="button">Remove (hide)</button><button class="btn" id="edParent" type="button">Select parent</button><button class="btn" id="edReset" type="button">Reset element</button></div>
+        <fieldset class="grp" id="edTextGrp"><legend>Text</legend><textarea id="edText" rows="3"></textarea><p class="mut sm">Changes the words on screen; saving finds them in the source file.</p></fieldset>
+        <fieldset class="grp"><legend>Font</legend>
+          <label class="fl">Family<input id="f_font-family" list="edFonts" placeholder="inherit"></label><datalist id="edFonts"></datalist>
+          <div class="g2"><label class="fl">Size (px)<input type="number" id="f_font-size" min="6" max="400" step="1"></label><label class="fl">Weight<select id="f_font-weight"><option value="">-</option><option>300</option><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option></select></label>
+          <label class="fl">Line height<input id="f_line-height" placeholder="1.4"></label><label class="fl">Letter spacing<input id="f_letter-spacing" placeholder="0px"></label>
+          <label class="fl">Colour<input type="color" id="f_color"></label><label class="fl">Background<input type="color" id="f_background-color"></label>
+          <label class="fl">Align<select id="f_text-align"><option value="">-</option><option>left</option><option>center</option><option>right</option><option>justify</option></select></label><label class="fl">Style<select id="f_font-style"><option value="">-</option><option>normal</option><option>italic</option></select></label></div>
+        </fieldset>
+        <fieldset class="grp"><legend>Box model</legend>
+          <div class="boxm" id="edBox">
+            <div class="bm-m"><span class="bl">margin</span><input data-side="margin-top" class="t"><input data-side="margin-right" class="r"><input data-side="margin-bottom" class="b"><input data-side="margin-left" class="l">
+              <div class="bm-b"><span class="bl">border</span><input data-side="border-width" class="t" title="border width">
+                <div class="bm-p"><span class="bl">padding</span><input data-side="padding-top" class="t"><input data-side="padding-right" class="r"><input data-side="padding-bottom" class="b"><input data-side="padding-left" class="l">
+                  <div class="bm-c" id="edSize">0 x 0</div></div></div></div>
+          </div>
+          <div class="g2"><label class="fl">Width<input id="f_width" placeholder="auto"></label><label class="fl">Height<input id="f_height" placeholder="auto"></label>
+          <label class="fl">Max width<input id="f_max-width" placeholder="none"></label><label class="fl">Radius<input id="f_border-radius" placeholder="0px"></label>
+          <label class="fl">Display<select id="f_display"><option value="">-</option><option>block</option><option>inline-block</option><option>inline</option><option>flex</option><option>grid</option><option>none</option></select></label><label class="fl">Gap<input id="f_gap" placeholder="0px"></label>
+          <label class="fl">Border colour<input type="color" id="f_border-color"></label><label class="fl">Border style<select id="f_border-style"><option value="">-</option><option>none</option><option>solid</option><option>dashed</option><option>dotted</option></select></label></div>
+        </fieldset>
+      </div>
+      <div class="edlist"><b>Changes</b><ol id="edChanges"></ol><div id="edSaves"></div></div>
+    </aside>
+  </div>
+</section>
+<div id="store" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="storeTitle"><div class="mbox wide"><div class="phead"><h2 id="storeTitle">Storage and cache</h2><button class="btn" id="storeClose" type="button">Close</button></div><p id="storeSum" class="mut"></p><div class="row wrap"><button class="btn" id="clrCache" type="button">Clear cache (temporary copies)</button><button class="btn danger" id="delSel" type="button" disabled>Delete selected</button><button class="btn" id="delFrames" type="button" disabled>Delete screenshots of selected (keep reports)</button></div><div id="storeList" class="storelist"></div><p class="mut sm">Deleting a run removes its report, screenshots, Word documents and the backup used for Undo. Your project folders are never deleted here.</p></div></div>
+<div id="fixAsk" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="fixTitle"><div class="mbox"><h2 id="fixTitle">Fix the issues automatically?</h2><p id="fixTxt"></p><ul id="fixList" class="fixlist"></ul><p class="mut" id="fixNote">A backup of the folder is saved first, and you can undo the fixes. After fixing, the whole QC runs again to verify them. Issues that need a person stay in the report and the Word document.</p><div class="row"><button class="btn" id="fixNo" type="button">No, leave it</button><button class="btn pri" id="fixYes" type="button">Fix and re-test</button></div></div></div>
+<div id="docAsk" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="docTitle"><div class="mbox"><h2 id="docTitle">Create a Word document?</h2><p id="docTxt">A .docx with every issue, its screenshot (problems boxed in red), an error comment and how to fix it, plus the full checklist.</p><div class="row"><button class="btn" id="docNo" type="button">No thanks</button><button class="btn pri" id="docYes" type="button">Create Word document</button></div><div id="docOut" class="docout"></div></div></div>
+<div id="viewer" class="viewer" hidden><button class="btn" id="vclose" type="button">Close</button><img id="vimg" alt=""><p id="vcap"></p></div>
+<script src="app.js"></script>
+<script src="editor.js"></script>
+<script src="storage.js"></script>
+</body>
+</html>
