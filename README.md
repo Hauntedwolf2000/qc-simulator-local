@@ -1,3 +1,13 @@
+---
+title: QC Simulator
+emoji: 🧪
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 10000
+pinned: false
+---
+
 # QC Simulator
 
 A local tool that runs the **four-stage frontend master QC protocol** (`Frontend_Master_QC_Four_Stages.docx`) on any project folder.
@@ -34,7 +44,16 @@ If you say yes it (1) backs the folder up, (2) applies the fixes to your folder,
 **Storage and cache** (top right) lists every run per project with its size, screenshots and backup. Delete selected runs, delete only screenshots (reports stay), delete all runs of a project, delete editor backups, or **Clear cache** (temporary copies). Project folders themselves are never deleted from here.
 
 ## Hosted (cloud) version
-The tool runs on a server with its own Chromium. Set up once on Render:
+The tool runs on a server with its own Chromium.
+
+### Free: Hugging Face Spaces
+A free Docker Space gives 2 CPUs and 16 GB memory, plenty for Chromium. The first lines of this README tell the Space to build the `Dockerfile` on port 10000.
+1. On huggingface.co create a free account, then **New Space**: any name, SDK **Docker** (Blank template), visibility **Private**.
+2. Space **Settings > Variables and secrets > New secret**: `QC_PASSWORD` (and optionally `GITHUB_TOKEN`).
+3. Push this repository to the Space: `git push https://huggingface.co/spaces/<you>/<space> main` (user name, and a write access token from Settings > Access Tokens as the password).
+Limits of the free Space: it goes to sleep after 48 hours with no visits and wakes (about a minute) when opened; uploaded projects and reports are not kept when it restarts or sleeps, so download reports and fixed projects when a run ends.
+
+### Paid, always on: Render
 1. Render dashboard: **New > Blueprint**, connect GitHub, pick the private `qc-simulator` repository. Render reads `render.yaml` and builds the `Dockerfile`.
 2. Type a **QC_PASSWORD** when asked (the sign-in password). Optional **GITHUB_TOKEN** lets "Import from GitHub" read private repositories.
 3. Plan: **Standard** (2 GB RAM, needed for Chromium) with a 5 GB disk at `/data` so projects and reports survive restarts. Change it in `render.yaml` or the dashboard.
