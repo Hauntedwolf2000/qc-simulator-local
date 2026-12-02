@@ -10,7 +10,7 @@
 <header class="top">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 15l4 4 9-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28h10M16 23v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     <div><h1>QC Simulator</h1><p>Four-stage frontend quality audit: static code, runtime and visual, stress and negative, regression and release</p></div></div>
-  <div class="topr"><button class="btn" id="openStore" type="button">Storage and cache</button><a class="btn" id="logout" href="/logout" hidden>Sign out</a><div id="conn" class="conn">Connecting</div></div>
+  <div class="topr"><button class="btn" id="openStore" type="button">Storage and cache</button><div id="conn" class="conn">Connecting</div></div>
 </header>
 
 <div class="layout">
@@ -20,9 +20,8 @@
       <label for="folder" class="lbl">Folder to test</label>
       <div class="row"><input id="folder" list="sugg" placeholder="D:\path\to\project" autocomplete="off" spellcheck="false"><button id="browse" class="btn" type="button">Browse</button></div>
       <datalist id="sugg"></datalist>
-      <div id="cloudIn" class="cloudin" hidden><label class="btn upl" for="upFile">Upload ZIP</label><input type="file" id="upFile" accept=".zip,application/zip" hidden><div class="row"><input id="ghUrl" placeholder="https://github.com/owner/repo" aria-label="GitHub repository link"><button class="btn" id="ghGo" type="button">Import</button></div><p class="mut sm" id="upMsg">On the hosted server, add a project by uploading its ZIP or importing a GitHub repository. It is unpacked on the server and appears in the list.</p></div>
       <div id="info" class="info" aria-live="polite">Pick any project folder (a website, a built app, a Ulipsu project), a ZIP file, or a folder that holds many projects.</div>
-      <div class="row two"><button class="btn edbtn" id="openEd" type="button" disabled>Open in visual editor</button><button class="btn edbtn" id="dlProj" type="button" disabled title="Download this project folder as a ZIP (for example after fixes or editor saves)">Download project (ZIP)</button></div>
+      <div class="row two"><button class="btn edbtn" id="openEd" type="button" disabled>Open in visual editor</button></div>
       <label class="opt" id="allRow" hidden><input type="checkbox" id="all"><span id="allTxt">Also test every project inside</span></label>
     </section>
     <section class="card">

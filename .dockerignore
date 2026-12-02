@@ -1,7 +1,0 @@
-node_modules
-runs
-data
-*.log
-.git
-.env
-Start QC Simulator.bat
