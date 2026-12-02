@@ -17,15 +17,23 @@
       $('#edPage').innerHTML = j.pages.map(function (p) { return '<option' + (p === (o.page || j.entry) ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
       E.page = o.page && j.pages.indexOf(o.page) >= 0 ? o.page : j.entry || j.pages[0];
       var vp = o.vp || (j.ulipsu ? '1920x1080' : '1366x768'); if (![].some.call($('#edVp').options, function (op) { return op.value === vp; })) $('#edVp').insertAdjacentHTML('beforeend', '<option value="' + vp + '">' + vp + '</option>'); $('#edVp').value = vp; setVp(vp);
-      $('#editor').hidden = false; document.body.style.overflow = 'hidden'; form(null); listChanges(); listSaves(); load(); }); }
+      $('#editor').hidden = false; document.body.style.overflow = 'hidden'; requestAnimationFrame(fit); form(null); listChanges(); listSaves(); load(); }); }
   function close() { if (E.texts.length || dirty()) { if (!confirm('Close without saving the changes you have not saved?')) return; } $('#editor').hidden = true; document.body.style.overflow = ''; frame().src = 'about:blank'; }
   var savedSnap = '[]'; function dirty() { return JSON.stringify(E.edits) !== savedSnap; }
   $('#edClose').addEventListener('click', close);
 
   /* ---------- frame, size ---------- */
   function setVp(v) { var m = /(\d+)x(\d+)/.exec(v); E.vp = { w: +m[1], h: +m[2] }; fit(); }
-  function fit() { var st = $('#edStage').getBoundingClientRect(), k = Math.min(1, (st.width - 24) / E.vp.w, (st.height - 24) / E.vp.h); k = Math.max(0.1, k); var f = frame(); f.style.width = E.vp.w + 'px'; f.style.height = E.vp.h + 'px'; f.style.transform = 'scale(' + k + ')'; $('#edFrameWrap').style.width = Math.round(E.vp.w * k) + 'px'; $('#edFrameWrap').style.height = Math.round(E.vp.h * k) + 'px'; }
+  function fitK() { var st = $('#edStage').getBoundingClientRect(); if (st.width < 50 || st.height < 50) return null; return Math.max(0.1, Math.min(1, (st.width - 24) / E.vp.w, (st.height - 24) / E.vp.h)); }
+  var ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2];
+  function fit() { var z = $('#edZoom').value, k = z === 'fit' ? fitK() : +z; if (!k) return; E.k = k; var f = frame(); f.style.width = E.vp.w + 'px'; f.style.height = E.vp.h + 'px'; f.style.transform = 'scale(' + k + ')'; $('#edFrameWrap').style.width = Math.round(E.vp.w * k) + 'px'; $('#edFrameWrap').style.height = Math.round(E.vp.h * k) + 'px'; }
   window.addEventListener('resize', function () { if (!$('#editor').hidden) fit(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!$('#editor').hidden && $('#edZoom').value === 'fit') fit(); }).observe($('#edStage'));
+  function setZoom(k) { var sel = $('#edZoom'), v = String(Math.round(k * 100) / 100); if (![].some.call(sel.options, function (o) { return o.value === v; })) sel.insertAdjacentHTML('beforeend', '<option value="' + v + '">' + Math.round(k * 100) + '%</option>'); sel.value = v; fit(); }
+  $('#edZoom').addEventListener('change', fit);
+  $('#edZIn').addEventListener('click', function () { var k = E.k || 1; setZoom(ZOOMS.filter(function (z) { return z > k + 0.001; })[0] || 2); });
+  $('#edZOut').addEventListener('click', function () { var k = E.k || 1, s = ZOOMS.filter(function (z) { return z < k - 0.001; }); setZoom(s.length ? s[s.length - 1] : 0.25); });
+  $('#edStage').addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); (e.deltaY < 0 ? $('#edZIn') : $('#edZOut')).click(); }, { passive: false });
   $('#edVp').addEventListener('change', function () { setVp(this.value); load(); });
   $('#edPage').addEventListener('change', function () { E.page = this.value; load(); });
   function load() { E.el = null; form(null); frame().onload = install; frame().src = '/edit/' + E.key + '/' + E.page.split('/').map(encodeURIComponent).join('/'); }
@@ -88,6 +96,7 @@
   $('#edAll').addEventListener('change', function () { if (E.el) $('#edSelector').textContent = curSel(); });
   $('#edText').addEventListener('change', function () { if (!E.el) return; snap(); var from = E.el.__qcOrig, to = $('#edText').value; E.el.textContent = to; E.texts = E.texts.filter(function (t) { return t.from !== from; }); if (to !== from) E.texts.push({ from: from, to: to, el: E.el }); live(); listChanges(); });
   $('#edUndo').addEventListener('click', function () { var h = E.hist.pop(); if (!h) return; var o = JSON.parse(h); E.texts.forEach(function (t) { if (!o.texts.some(function (x) { return x.from === t.from && x.to === t.to; }) && t.el) t.el.textContent = t.from; }); E.edits = o.edits; E.texts = E.texts.filter(function (t) { return o.texts.some(function (x) { return x.from === t.from && x.to === t.to; }); }); live(); listChanges(); if (E.el) form(E.el); });
+  $('#edClearAll').addEventListener('click', function () { if (!E.edits.length && !E.texts.length) return alert('There are no changes to clear.'); if (!confirm('Clear all ' + (E.edits.length + E.texts.length) + ' change(s)? Then press Save to project to remove saved style changes from the project too (Undo change brings them back before you save).')) return; snap(); E.texts.forEach(function (t) { if (t.el) t.el.textContent = t.from; }); E.edits = []; E.texts = []; live(); listChanges(); if (E.el) form(E.el); });
   function listChanges() { $('#edChanges').innerHTML = E.edits.map(function (e, i) { return '<li><code>' + esc(e.sel) + '</code> ' + esc(e.prop) + ': <b>' + esc(e.value) + '</b>' + (e.media ? ' <span class="mut">' + esc(e.media) + '</span>' : '') + '<button class="btn" type="button" data-del="' + i + '" aria-label="Remove this change">x</button></li>'; }).join('') + E.texts.map(function (t) { return '<li>Text: "' + esc(t.from.slice(0, 40)) + '" &rarr; "<b>' + esc(t.to.slice(0, 40)) + '</b>"</li>'; }).join('') || '<li class="mut">No changes yet</li>'; live(); }
   $('#edChanges').addEventListener('click', function (ev) { var b = ev.target.closest('[data-del]'); if (!b) return; snap(); E.edits.splice(+b.dataset.del, 1); listChanges(); if (E.el) form(E.el); });
   function setMode(m) { E.mode = m; $('#mSel').classList.toggle('on', m === 'select'); $('#mUse').classList.toggle('on', m !== 'select'); $('#mSel').setAttribute('aria-pressed', m === 'select'); $('#mUse').setAttribute('aria-pressed', m !== 'select'); if (m !== 'select') box(null); else if (E.el) box(E.el, true); }
