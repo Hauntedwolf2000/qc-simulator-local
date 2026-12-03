@@ -10,6 +10,7 @@
     "cli": "node cli.js"
   },
   "dependencies": {
+    "@playwright/test": "1.65.2",
     "adm-zip": "^0.6.1",
     "axe-core": "^4.14.1",
     "css-tree": "^3.2.1",

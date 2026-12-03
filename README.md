@@ -51,8 +51,26 @@ Ulipsu projects are recognised automatically. The rubric option adds the project
 - Runs are repeatable: page randomness is seeded the same way every time, so a retest uses the same test data and screenshots can be compared.
 - The CSV export neutralises spreadsheet formulas.
 
+## Playwright suite
+On by default (option **Playwright suite**; `--no-playwright` on the command line). It runs after Stage 2 and adds what Playwright can do beyond the four stages:
+
+| Playwright feature | What the tool does with it |
+|---|---|
+| Other browser engines | Loads the project in the **Safari engine (WebKit)** and **Firefox** at 1366 and 390 px (Ulipsu: plays the first screens): errors, blank pages, layout problems. An engine that is not installed or does not start is marked Not Tested with the reason. |
+| Device profiles | Pixel 7, Galaxy S24, iPhone 15 (portrait and landscape), iPad, iPad Pro landscape, with touch, mobile user agent and pixel ratio. Checks the fit and **taps** the top control (taps go through Playwright's actionability checks, so a control under an overlay is not tapped). |
+| Emulation | **Dark mode** (new colour-contrast failures), **high contrast / forced colours** (controls drawn only with background images), **print** layout plus an A4 **PDF**, other **languages and time zones** (German UTC+14, Arabic UTC-10, Japanese UTC+9). |
+| Clock control | Starts the page one minute before midnight, runs past it, then jumps two hours: timers, dates and session timeouts must survive. |
+| API request client | Every internal link and file referenced by every page is requested; broken ones are issues. **Download** links must deliver a file. |
+| Accessibility tree (ariaSnapshot) | The first screen's tree is saved (`playwright/aria.yml`); controls without a name are issues; changes between runs with identical files are flagged. |
+| Trace, video, HAR | The journey is recorded: **trace** (press **Open trace** for Trace Viewer: every action with before/after DOM snapshots, console and network), **video** (`journey.webm`, playable in the report) and the **network log** (`network.har`). |
+| Playwright Test | A real Playwright Test suite is generated for the project (`playwright/suite`): load, every page, sideways scroll, broken images, **screenshot baseline**, keyboard, accessibility tree, every click route of the navigation map. It runs with Playwright Test on desktop Edge, Android phone, and (when WebKit works) desktop Safari, iPhone and iPad, with retries and traces on failure. Failures become issues with the failure screenshot; flaky tests are flagged. Baseline screenshots are carried to the next run, so later runs catch visual changes. The **Playwright report** button opens Playwright's HTML report. |
+| Recorder (codegen) | **Record a test** opens the project in Playwright's recorder: click through it and the steps are written as a test. Recorded tests are kept per folder and run in every later QC run. |
+| Your own CI | **Download test suite** gives a standalone folder: `npm i -D @playwright/test && npx playwright install && npx playwright test` (`--ui` for the interactive runner). It serves the project itself. |
+
+**Install browser engines** downloads WebKit, Firefox and ffmpeg (video) from Playwright's CDN, about 250 MB. On this PC Firefox does not start (a Windows side-by-side error), so it is reported as Not Tested.
+
 ## What it cannot do (marked Not Tested in every report)
-Firefox, Safari, Android and iOS devices; screen readers (NVDA, JAWS, VoiceOver); field performance on real devices; whether facts, wording and pictures are right. Static findings such as "HTML built by joining strings" are **potential risks** to confirm, not proven defects.
+Real Android and iOS hardware and real Safari (the WebKit engine and device profiles are close, not identical); screen readers (NVDA, JAWS, VoiceOver); field performance on real devices; whether facts, wording and pictures are right. Static findings such as "HTML built by joining strings" are **potential risks** to confirm, not proven defects.
 
 ## Files
-`server.js` (UI server), `cli.js`, `lib/` (`core`, `stage1` to `stage4`, `sim` simulation player, `run` orchestrator, `report`), `public/` (UI), `runs/<folder-key>/<time>/` (report.html, results.json, issues.csv, frames/). The latest run of a folder is the baseline for its next regression.
+`server.js` (UI server), `cli.js`, `lib/` (`core`, `stage1` to `stage4`, `sim` simulation player, `run` orchestrator, `report`, `pwsuite` Playwright suite, `pwtests` generated Playwright Test suite), `public/` (UI), `runs/<folder-key>/<time>/` (report.html, results.json, issues.csv, frames/, playwright/), `runs/<folder-key>/recorded/` (recorded tests). The latest run of a folder is the baseline for its next regression.

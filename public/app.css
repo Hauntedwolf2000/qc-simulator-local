@@ -79,3 +79,5 @@ input,select{font:inherit;color:var(--ink);background:var(--card);border:1px sol
 
 .row.two{gap:8px}.row.two .edbtn{flex:1;margin-top:10px}a.btn{text-decoration:none;display:inline-block}
 .btn.sq{min-width:36px;padding-left:0;padding-right:0}
+.pwrow{gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 8px 28px}.pwrow .sm{flex:1 1 100%}.pwrec{display:inline-flex;gap:4px;align-items:center;margin-right:8px}.pwrec button{padding:0 6px;min-height:22px}
+.pwban{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.pwban .links{margin-top:8px}

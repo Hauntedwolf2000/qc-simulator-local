@@ -33,6 +33,8 @@
         <label><input type="checkbox" name="st" value="4" checked><span><b>Stage 4</b> Regression and release<small>compare with the last run, clean install, release decision</small></span></label>
       </fieldset>
       <label class="opt" id="rubricRow" hidden><input type="checkbox" id="rubric" checked><span>Ulipsu project rubric (34 lines: scoring, PDF, SCORM, resume) <small>adds a few minutes</small></span></label>
+      <label class="opt"><input type="checkbox" id="pwOpt" checked><span><b>Playwright suite</b>: Safari engine (WebKit) and Firefox, phones and tablets with touch, dark mode, high contrast, print, other languages and time zones, clock, links and downloads, trace and video, plus a generated Playwright Test suite run on every browser and device <small id="pwStat">Checking the browser engines...</small></span></label>
+      <div class="row pwrow"><button class="btn" id="pwInstall" type="button" hidden>Install browser engines</button><button class="btn" id="pwRecord" type="button" disabled title="Opens the project with the Playwright recorder: click through it and the steps become a test that runs in every QC run of this folder">Record a test</button><span id="pwRec" class="mut sm"></span></div>
       <label class="opt"><input type="checkbox" id="askFix" checked><span>Ask me at the end whether to fix the issues automatically (then re-test)</span></label>
       <label class="opt"><input type="checkbox" id="askDoc" checked><span>Ask me at the end about a Word document with screenshots and error comments</span></label>
       <div class="row go"><button id="run" class="btn pri" type="button" disabled>Run QC simulation</button><button id="stop" class="btn" type="button" hidden>Stop</button></div>
@@ -55,6 +57,7 @@
       <ol class="pipeline" id="pipeline">
         <li data-s="1"><b>1</b><span>Static code audit</span><em>waiting</em></li>
         <li data-s="2"><b>2</b><span>Runtime and visual</span><em>waiting</em></li>
+        <li data-s="pw"><b>P</b><span>Playwright suite</span><em>waiting</em></li>
         <li data-s="3"><b>3</b><span>Stress and negative</span><em>waiting</em></li>
         <li data-s="rubric" hidden><b>R</b><span>Project rubric</span><em>waiting</em></li>
         <li data-s="4"><b>4</b><span>Regression and release</span><em>waiting</em></li>
