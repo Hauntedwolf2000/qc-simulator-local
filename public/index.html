@@ -9,68 +9,109 @@
 <body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 15l4 4 9-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 28h10M16 23v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <div><h1>QC Simulator</h1><p>Four-stage frontend quality audit: static code, runtime and visual, stress and negative, regression and release</p></div></div>
-  <div class="topr"><button class="btn" id="openStore" type="button">Storage and cache</button><div id="conn" class="conn">Connecting</div></div>
+    <div><h1>QC Simulator</h1><p>Pick a project, choose what to check, watch it run, fix what it finds</p></div></div>
+  <div class="topr"><button class="btn ghost" id="openStore" type="button">Storage and cache</button><div id="conn" class="conn">Connecting</div></div>
 </header>
 
-<div class="layout">
-  <aside class="setup" aria-label="Set up a run">
-    <section class="card">
-      <h2>1. Project folder</h2>
-      <label for="folder" class="lbl">Folder to test</label>
+<nav class="steps" id="steps" aria-label="Steps">
+  <button type="button" data-go="1" class="on" aria-current="step"><b>1</b><span>Project<small id="sumProj">Not chosen</small></span></button>
+  <button type="button" data-go="2"><b>2</b><span>What to check<small id="sumChecks">Everything</small></span></button>
+  <button type="button" data-go="3"><b>3</b><span>Run<small id="sumRun">Not started</small></span></button>
+  <button type="button" data-go="4"><b>4</b><span>Results<small id="sumRes">None yet</small></span></button>
+</nav>
+
+<main class="flow">
+  <!-- STEP 1: project -->
+  <section class="step" data-step="1">
+    <div class="card big">
+      <h2>Choose the project</h2>
+      <p class="mut">A project folder (website, built app or Ulipsu digital project), a ZIP file, or a folder that holds many projects. Tests run on a safe copy.</p>
+      <label for="folder" class="lbl">Folder or ZIP</label>
       <div class="row"><input id="folder" list="sugg" placeholder="D:\path\to\project" autocomplete="off" spellcheck="false"><button id="browse" class="btn" type="button">Browse</button></div>
       <datalist id="sugg"></datalist>
-      <div id="info" class="info" aria-live="polite">Pick any project folder (a website, a built app, a Ulipsu project), a ZIP file, or a folder that holds many projects.</div>
-      <div class="row two"><button class="btn edbtn" id="openEd" type="button" disabled>Open in visual editor</button></div>
+      <div id="info" class="info" aria-live="polite">Paste a path, pick one from the list, or press Browse.</div>
       <label class="opt" id="allRow" hidden><input type="checkbox" id="all"><span id="allTxt">Also test every project inside</span></label>
-    </section>
-    <section class="card">
-      <h2>2. Stages</h2>
-      <fieldset class="stages"><legend class="sr">Stages to run</legend>
-        <label><input type="checkbox" name="st" value="1" checked><span><b>Stage 1</b> Static code audit<small>HTML, CSS, JS, data, security, packaging</small></span></label>
-        <label><input type="checkbox" name="st" value="2" checked><span><b>Stage 2</b> Runtime and visual<small>11 screen sizes, 3 zoom levels, WCAG scan, keyboard, simulation, Chrome, file://</small></span></label>
-        <label><input type="checkbox" name="st" value="3" checked><span><b>Stage 3</b> Stress and negative<small>bad input, injection, rapid clicks, slow/offline, blocked files, storage failures, two tabs</small></span></label>
-        <label><input type="checkbox" name="st" value="4" checked><span><b>Stage 4</b> Regression and release<small>compare with the last run, clean install, release decision</small></span></label>
-      </fieldset>
-      <label class="opt" id="rubricRow" hidden><input type="checkbox" id="rubric" checked><span>Ulipsu project rubric (34 lines: scoring, PDF, SCORM, resume) <small>adds a few minutes</small></span></label>
-      <label class="opt"><input type="checkbox" id="pwOpt" checked><span><b>Playwright suite</b>: Safari engine (WebKit) and Firefox, phones and tablets with touch, dark mode, high contrast, print, other languages and time zones, clock, links and downloads, trace and video, plus a generated Playwright Test suite run on every browser and device <small id="pwStat">Checking the browser engines...</small></span></label>
-      <div class="row pwrow"><button class="btn" id="pwInstall" type="button" hidden>Install browser engines</button><button class="btn" id="pwRecord" type="button" disabled title="Opens the project with the Playwright recorder: click through it and the steps become a test that runs in every QC run of this folder">Record a test</button><span id="pwRec" class="mut sm"></span></div>
-      <label class="opt"><input type="checkbox" id="askFix" checked><span>Ask me at the end whether to fix the issues automatically (then re-test)</span></label>
-      <label class="opt"><input type="checkbox" id="askDoc" checked><span>Ask me at the end about a Word document with screenshots and error comments</span></label>
-      <div class="row go"><button id="run" class="btn pri" type="button" disabled>Run QC simulation</button><button id="stop" class="btn" type="button" hidden>Stop</button></div>
-      <p class="note">Tests run on a safe copy. Your folder is never changed.</p>
-    </section>
-    <section class="card" id="histCard" hidden>
+      <details class="tools"><summary>Project tools</summary>
+        <div class="row wrap"><button class="btn edbtn" id="openEd" type="button" disabled>Open in visual editor</button><button class="btn" id="pwRecord" type="button" disabled title="Opens the project with the Playwright recorder: click through it and the steps become a test that runs in every QC run of this folder">Record a Playwright test</button></div>
+        <p id="pwRec" class="mut sm"></p>
+      </details>
+      <div class="stepnav"><span></span><button class="btn pri" type="button" data-go="2" id="toChecks" disabled>Next: what to check</button></div>
+    </div>
+    <div class="card" id="histCard" hidden>
       <h2>Earlier runs of this folder</h2>
       <ul id="hist" class="hist"></ul>
-    </section>
-  </aside>
+    </div>
+  </section>
 
-  <main class="main">
+  <!-- STEP 2: what to check -->
+  <section class="step" data-step="2" hidden>
+    <div class="card big">
+      <div class="phead"><h2>What should be checked?</h2><span id="pickSum" class="mut"></span></div>
+      <div class="presets" role="group" aria-label="Presets"><button type="button" class="btn" data-preset="all">Everything</button><button type="button" class="btn" data-preset="sop">SOP compliance</button><button type="button" class="btn" data-preset="quick">Quick (files only)</button><button type="button" class="btn" data-preset="none">Clear</button></div>
+
+      <details class="grp2" open><summary><b>Four-stage QC protocol</b><small>static code, runtime and visual, stress, regression</small></summary>
+        <fieldset class="stages"><legend class="sr">Stages to run</legend>
+          <label><input type="checkbox" name="st" value="1" checked><span><b>Stage 1</b> Static code audit<small>HTML, CSS, JS, data, security, packaging</small></span></label>
+          <label><input type="checkbox" name="st" value="2" checked><span><b>Stage 2</b> Runtime and visual<small>11 screen sizes, 3 zoom levels, WCAG scan, keyboard, every path, Chrome, file://</small></span></label>
+          <label><input type="checkbox" name="st" value="3" checked><span><b>Stage 3</b> Stress and negative<small>bad input, injection, rapid clicks, slow/offline, blocked files, storage failures, two tabs</small></span></label>
+          <label><input type="checkbox" name="st" value="4" checked><span><b>Stage 4</b> Regression and release<small>compare with the last run, clean install, release decision</small></span></label>
+        </fieldset>
+        <label class="opt" id="rubricRow" hidden><input type="checkbox" id="rubric" checked><span><b>Ulipsu project rubric</b> (34 lines: scoring, PDF, SCORM, resume) <small>needs Stage 3, adds a few minutes</small></span></label>
+      </details>
+
+      <details class="grp2"><summary><b>Playwright suite</b><small id="pwSum">browsers, devices, emulation, generated tests</small></summary>
+        <label class="opt"><input type="checkbox" id="pwOpt" checked><span>Safari engine (WebKit) and Firefox, phones and tablets with touch, dark mode, high contrast, print, other languages and time zones, clock, links and downloads, trace and video, plus a generated Playwright Test suite <small id="pwStat">Checking the browser engines...</small></span></label>
+        <div class="row pwrow"><button class="btn" id="pwInstall" type="button" hidden>Install browser engines</button></div>
+      </details>
+
+      <details class="grp2" id="sopGrp"><summary><b>Digital Project SOP v2.2</b><small id="sopSum">loading the rules...</small></summary>
+        <p class="mut sm">Every rule the tool can check from the SOP document, by section. Rules marked <span class="tag fix">auto-fix</span> can be fixed for you; the rest go to the Word document with the SOP section to follow. <span class="tag lms">LMS</span> rules play the project to the certificate against a fake SCORM 2004 and 1.2 LMS. Applies to Ulipsu digital projects.</p>
+        <div class="row wrap sm"><button class="btn" type="button" id="sopAll">Select all rules</button><button class="btn" type="button" id="sopNone">Clear rules</button></div>
+        <div id="sopBox" class="sopbox"></div>
+      </details>
+
+      <details class="grp2" open><summary><b>When the run ends</b><small>fix, then document what is left</small></summary>
+        <label class="opt"><input type="checkbox" id="askFix" checked><span>Ask me whether to fix the issues automatically (a backup is kept, then everything is re-tested)</span></label>
+        <label class="opt"><input type="checkbox" id="askDoc" checked><span>Ask me about a Word document with screenshots and comments for what could not be fixed</span></label>
+      </details>
+
+      <div class="stepnav"><button class="btn" type="button" data-go="1">Back</button><button id="run" class="btn pri" type="button" disabled>Run QC simulation</button></div>
+    </div>
+  </section>
+
+  <!-- STEP 3: run -->
+  <section class="step" data-step="3" hidden>
+    <div class="rungrid">
+      <div class="card">
+        <div class="phead"><h2>Progress</h2><span id="elapsed" class="mut"></span></div>
+        <div id="batchNow" class="mut batchnow" hidden></div>
+        <div class="pbar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div class="fill" id="pfill"></div><span class="pct" id="ppct">0%</span></div>
+        <div class="pnow"><span id="plabel">Ready to start</span><span id="peta" class="mut"></span></div>
+        <ol class="pipeline" id="pipeline">
+          <li data-s="1"><b>1</b><span>Static code audit</span><em>waiting</em></li>
+          <li data-s="2"><b>2</b><span>Runtime and visual</span><em>waiting</em></li>
+          <li data-s="pw"><b>P</b><span>Playwright suite</span><em>waiting</em></li>
+          <li data-s="3"><b>3</b><span>Stress and negative</span><em>waiting</em></li>
+          <li data-s="rubric" hidden><b>R</b><span>Project rubric</span><em>waiting</em></li>
+          <li data-s="sop" hidden><b>S</b><span>Digital Project SOP</span><em>waiting</em></li>
+          <li data-s="4"><b>4</b><span>Regression and release</span><em>waiting</em></li>
+        </ol>
+        <div class="counts" id="counts"></div>
+        <div class="stepnav"><button id="stop" class="btn" type="button" hidden>Stop</button><button class="btn" type="button" data-go="4">See results so far</button></div>
+      </div>
+      <div class="card live">
+        <div class="phead"><h2>Live simulation</h2><span id="cap" class="mut">The test browser appears here while a run is going.</span></div>
+        <div class="screen" id="screen"><img id="liveimg" alt="Live view of the test browser" hidden><div class="ph" id="ph">No simulation running</div><span class="badge-live" id="badge" hidden>LIVE</span><div class="overlay" id="ov" hidden></div><button class="btn back2live" id="tolive" type="button" hidden>Back to live</button></div>
+        <div class="strip" id="strip" aria-label="Screens tested"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4: results -->
+  <section class="step" data-step="4" hidden>
     <section class="card decision" id="decision" hidden aria-live="polite"></section>
     <section class="card" id="batchCard" hidden><h2 id="batchTitle">All projects</h2><div id="batch"></div></section>
-    <section class="card">
-      <div class="phead"><h2>Progress</h2><span id="elapsed" class="mut"></span></div>
-      <div id="batchNow" class="mut batchnow" hidden></div>
-      <div class="pbar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div class="fill" id="pfill"></div><span class="pct" id="ppct">0%</span></div>
-      <div class="pnow"><span id="plabel">Ready to start</span><span id="peta" class="mut"></span></div>
-      <ol class="pipeline" id="pipeline">
-        <li data-s="1"><b>1</b><span>Static code audit</span><em>waiting</em></li>
-        <li data-s="2"><b>2</b><span>Runtime and visual</span><em>waiting</em></li>
-        <li data-s="pw"><b>P</b><span>Playwright suite</span><em>waiting</em></li>
-        <li data-s="3"><b>3</b><span>Stress and negative</span><em>waiting</em></li>
-        <li data-s="rubric" hidden><b>R</b><span>Project rubric</span><em>waiting</em></li>
-        <li data-s="4"><b>4</b><span>Regression and release</span><em>waiting</em></li>
-      </ol>
-      <div class="counts" id="counts"></div>
-    </section>
-
-    <section class="card live">
-      <div class="phead"><h2>Live simulation</h2><span id="cap" class="mut">The test browser appears here while a run is going.</span></div>
-      <div class="screen" id="screen"><img id="liveimg" alt="Live view of the test browser" hidden><div class="ph" id="ph">No simulation running</div><span class="badge-live" id="badge" hidden>LIVE</span><div class="overlay" id="ov" hidden></div><button class="btn back2live" id="tolive" type="button" hidden>Back to live</button></div>
-      <div class="strip" id="strip" aria-label="Screens tested"></div>
-    </section>
-
+    <p class="mut" id="noRes">Results appear here when a run finishes. Issues are listed as soon as they are found.</p>
     <section class="card">
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected="true" data-tab="issues">Issues <span id="nIss">0</span></button>
@@ -84,8 +125,9 @@
       <div class="tabp" id="tab-checks" hidden><div id="checks"></div></div>
       <div class="tabp" id="tab-log" hidden><pre id="log" class="log"></pre></div>
     </section>
-  </main>
-</div>
+    <div class="stepnav"><button class="btn" type="button" data-go="2">Change checks</button><button class="btn pri" type="button" data-go="1">Test another project</button></div>
+  </section>
+</main>
 <section id="editor" class="editor" hidden aria-label="Visual editor">
   <div class="edbar">
     <b class="edtitle">Visual editor</b>
@@ -140,5 +182,6 @@
 <script src="app.js"></script>
 <script src="editor.js"></script>
 <script src="storage.js"></script>
+<script src="flow.js"></script>
 </body>
 </html>

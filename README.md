@@ -14,6 +14,18 @@ Or run `node server.js` in this folder. The server only accepts connections from
 
 Command line (same checks, no UI): `node cli.js "<folder>" [--stages 1,2,3,4] [--no-rubric]` (exit code 0 = Ready).
 
+## The flow
+The page is four steps, shown at the top: **1 Project** (folder, ZIP or a folder of projects; project tools: visual editor, record a Playwright test; earlier runs), **2 What to check** (presets Everything, SOP compliance, Quick; the four stages, the Playwright suite, the Ulipsu rubric, every Digital Project SOP rule; what to do when the run ends), **3 Run** (progress, stages, live view; Stop) and **4 Results** (decision, report, Word document, fixes, issues, checklist, log). You can go back to any step. The choices are remembered.
+
+## Digital Project SOP v2.2
+Step 2 lists every rule of the Digital Project SOP the tool can check (60 rules in 13 sections), each with a tick box. Pick sections or single rules.
+- **files**: read from the package (codes and names, package layout, fonts and licences, colour tokens and state colours, banned words, fixed wording, weights and task types, content-data and manifest fields, imsmanifest.xml, SCORM zips, size, WebP, no external requests, handover files).
+- **browser**: the project is opened (1920 x 1080 stage and scaling, rotate message, no scrolling, nothing under 28 px, header/footer zones, tap targets, contrast, learner state, preview banner, six screen sizes).
+- **LMS**: the project is played to the certificate against a fake SCORM 2004 and a fake SCORM 1.2 API that record every call: Initialize once, incomplete + suspend while playing, completed with the score out of 1000 (Rank Points out of 100 for 1.2), no downgrade after submit, relaunch opens the certificate, Terminate once, suspend_data limits, all right first try = 1000.
+- **from the run** and **by hand**: settled by the rubric or the path explorer, or marked Not Tested with what to do (1000-seed solver test, a real LMS).
+
+Rules marked **auto-fix** are fixed when you say yes at the end (imsmanifest file list, WebP conversion, double spaces, reduced motion), with a backup and Undo. Everything else goes to the Word document with the SOP section to follow. Command line: `node cli.js <folder> --sop all` (or `--sop SOP-4.1,SOP-13.2`).
+
 ## Fix automatically, then only the rest goes in the document
 After a run the tool asks **"Fix the issues automatically?"** (untick "Ask me at the end whether to fix" to skip). It lists what it can fix safely, without changing how the project behaves: missing page language, title, charset, viewport; image alt attributes; explicit form button types; rel="noopener" on new-tab links; debugger statements; leftover files (.DS_Store, .log, .map, .bak); file-path letter case; a reduced-motion rule; a visible keyboard focus outline; a no-JavaScript message; a README; grid columns that are too wide on phones.
 If you say yes it (1) backs the folder up, (2) applies the fixes to your folder, (3) runs the whole QC again to verify them, (4) asks about the Word document, which then contains **only the issues that could not be fixed**, plus a list of what was fixed and verified. **Undo the fixes** puts the folder back exactly as it was. Only issues the tool actually changed are counted as fixed; anything that merely did not show up again is listed separately.
