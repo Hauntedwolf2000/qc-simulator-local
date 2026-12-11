@@ -4,7 +4,7 @@ A local tool that runs the **four-stage frontend master QC protocol** (`Frontend
 You pick a folder in the UI, it plays the project like a user, streams every screen it tests, and gives a release decision with a full report.
 
 ## Start
-Double-click **`Start QC Simulator.bat`**. The page opens at http://localhost:4848/ (installs its libraries the first time).
+Double-click **`Start QC Simulator.bat`**. It installs anything missing (see below), then the page opens at http://localhost:4848/.
 Or run `node server.js` in this folder. The server only accepts connections from this computer.
 
 1. **Project folder**: paste a path, pick one from the list, or press **Browse** (Windows folder picker). It works with any project: a plain website, a multi-page site (every HTML page is tested), a built app (finds `dist/`, `build/`, `public/`), a Ulipsu project, or a **.zip** package. For a folder that holds several projects, tick **Test all projects** and they run one after another with a summary table.
@@ -13,6 +13,18 @@ Or run `node server.js` in this folder. The server only accepts connections from
 4. When it finishes: the decision (**Ready**, **Conditionally Ready** or **Not Ready**), plus **Open full report**, **Issues CSV** and **JSON**. The tool then **asks whether to create a Word document**: one .docx per project with every issue, its screenshot with the problem boxed in red and numbered, an error comment (what is wrong, what should happen, why it matters, how to fix it), the quoted source lines for code findings, the full checklist and a sign-off table. Untick "Ask me at the end" to skip the question; the **Word document** button stays available.
 
 Command line (same checks, no UI): `node cli.js "<folder>" [--stages 1,2,3,4] [--no-rubric]` (exit code 0 = Ready).
+
+## Use it on another PC (Windows 10 or 11, 64-bit)
+**Start QC Simulator.bat** runs **Setup.ps1** first, which installs whatever is missing, then starts the tool. Nothing needs admin rights.
+1. **Node.js**: uses the PC's Node.js if it is 20.9 or newer; otherwise downloads a portable Node.js 22 LTS into `tools\node`.
+2. **Libraries**: installs `node_modules` from `package-lock.json` when they are missing or broken.
+3. **Browsers**: uses Microsoft Edge (built into Windows 10 and 11) or Google Chrome, machine-wide or per-user. If neither is there it downloads Playwright's Chromium. It also adds WebKit, Firefox and ffmpeg for the Playwright suite.
+
+Two ways to move it:
+- **Offline**: double-click **Make portable ZIP.bat**. It writes `dist\QC-Simulator-v<version>-portable.zip` with the tool, the libraries, Node.js 22 LTS and the browser engines. Extract it anywhere on the other PC (a USB stick works) and double-click **Start QC Simulator.bat** in the `QC-Simulator` folder. No internet needed.
+- **Small**: `node scripts\pack.js --lite` makes a 20 MB ZIP (tool and libraries). On first start it downloads Node.js (if needed) and the engines.
+
+Notes: Windows 7 and 8 and 32-bit Windows are not supported (Node.js and the image library need 64-bit Windows 10 or later). The Ulipsu project rubric needs the digital-project-builder skill on that PC; without it the rubric option is skipped. Behind a proxy, set `HTTPS_PROXY` before the first start.
 
 ## The flow
 The page is four steps, shown at the top: **1 Project** (folder, ZIP or a folder of projects; project tools: visual editor, record a Playwright test; earlier runs), **2 What to check** (presets Everything, SOP compliance, Quick; the four stages, the Playwright suite, the Ulipsu rubric, every Digital Project SOP rule; what to do when the run ends), **3 Run** (progress, stages, live view; Stop) and **4 Results** (decision, report, Word document, fixes, issues, checklist, log). You can go back to any step. The choices are remembered.

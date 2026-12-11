@@ -3,3 +3,5 @@ runs/
 data/
 *.log
 .env
+tools/
+dist/
